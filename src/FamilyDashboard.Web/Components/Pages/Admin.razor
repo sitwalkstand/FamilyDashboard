@@ -301,7 +301,12 @@
     }
     else
     {
-        <p class="hint">Connected account: @_googleConnectedEmail</p>
+        @* Signing in again replaces the saved token and keeps the chosen calendars, e.g. after the
+           Google app moves from Testing (7-day tokens) to Production. *@
+        <div class="feed-form-grid">
+            <span class="hint">Connected account: @_googleConnectedEmail</span>
+            <a class="button-link" href="/auth/google/start">Reconnect</a>
+        </div>
         @if (_googleCalendarError is not null)
         {
             <p class="modal-note">Google Calendar could not be loaded: @_googleCalendarError</p>
