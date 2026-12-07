@@ -20,6 +20,7 @@ services:
       - HomeAssistant__BaseUrl=${HA_BASE_URL:-}
       - HomeAssistant__Token=${HA_TOKEN:-}
   caddy:
+    restart: unless-stopped
     build:
       context: ./caddy
     ports:
