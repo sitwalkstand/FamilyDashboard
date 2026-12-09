@@ -17,6 +17,20 @@
     <script src="lib/leaflet/leaflet.js"></script>
     <script src="js/family-map.js"></script>
     <script src="js/dashboard-editor.js"></script>
-    <script src="@Assets["_framework/blazor.web.js"]"></script>
+    <script src="@Assets["_framework/blazor.web.js"]" autostart="false"></script>
+    <script>
+        // The kitchen display has nobody to press "Retry". Blazor's default gives up after
+        // 30 attempts (~6 minutes), so a longer Wi-Fi drop froze the screen. Never give up:
+        // retry quickly at first, then every 10 seconds. When the server answers but no
+        // longer has this circuit, Blazor reloads the page itself.
+        Blazor.start({
+            circuit: {
+                reconnectionOptions: {
+                    maxRetries: Infinity,
+                    retryIntervalMilliseconds: attempt => attempt < 5 ? 1000 : attempt < 20 ? 3000 : 10000
+                }
+            }
+        });
+    </script>
 </body>
 </html>
