@@ -1,0 +1,120 @@
+@implements IAsyncDisposable
+@inject DashboardStateService State
+@inject IJSRuntime JS
+@using FamilyDashboard.Web.Data.Entities
+@using FamilyDashboard.Web.Services.MinecraftMap
+@using Microsoft.JSInterop
+
+<div class="widget minecraft-map-widget">
+    @if (_status is { Succeeded: false })
+    {
+        <div class="loading minecraft-map-message">Can't reach the Minecraft map</div>
+    }
+    @* Blazor must not diff this element's children: Leaflet owns them. *@
+    <div class="minecraft-map-canvas" @ref="_mapElement" @key="Widget.Id"></div>
+    <div class="minecraft-map-caption">
+        @if (!string.IsNullOrWhiteSpace(Settings.Title))
+        {
+            <span class="minecraft-map-title">@Settings.Title</span>
+        }
+        @if (Settings.ShowPlayers && _status is { Succeeded: true })
+        {
+            <span class="minecraft-map-players">@PlayerSummary</span>
+        }
+    </div>
+</div>
+
+@code {
+    [Parameter, EditorRequired]
+    public DashboardWidget Widget { get; set; } = default!;
+
+    private ElementReference _mapElement;
+    private IReadOnlyList<MinecraftPlayerDto> _players = [];
+    private MinecraftMapStatus? _status;
+    private bool _mapCreated;
+    private bool _disposed;
+
+    private MinecraftMapWidgetSettings Settings => Widget.MinecraftMapSettings;
+
+    private string PlayerSummary => _players.Count switch
+    {
+        0 => "Nobody exploring right now",
+        1 => $"{_players[0].Name} is exploring",
+        _ => $"{_players.Count} players exploring"
+    };
+
+    protected override void OnInitialized()
+    {
+        Load();
+        State.MinecraftMapChanged += OnChanged;
+    }
+
+    private void Load() => (_players, _status) = State.GetMinecraftMap();
+
+    private void OnChanged() => InvokeAsync(async () =>
+    {
+        if (_disposed)
+        {
+            return;
+        }
+        Load();
+        StateHasChanged();
+        await PushAsync();
+    });
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (_mapCreated || _disposed)
+        {
+            return;
+        }
+
+        try
+        {
+            await JS.InvokeVoidAsync("minecraftMap.create", _mapElement);
+            _mapCreated = true;
+            await PushAsync();
+        }
+        catch (Exception ex) when (ex is JSException or JSDisconnectedException or InvalidOperationException)
+        {
+            // The circuit went away or the script isn't loaded; the next render tries again.
+        }
+    }
+
+    private async Task PushAsync()
+    {
+        if (!_mapCreated || _disposed)
+        {
+            return;
+        }
+
+        var players = Settings.ShowPlayers
+            ? _players.Select(player => new { id = player.Id, name = player.Name, x = player.X, z = player.Z }).ToArray()
+            : [];
+        try
+        {
+            await JS.InvokeVoidAsync("minecraftMap.update", _mapElement, players, Settings.BlocksWide);
+        }
+        catch (Exception ex) when (ex is JSException or JSDisconnectedException or InvalidOperationException)
+        {
+        }
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        _disposed = true;
+        State.MinecraftMapChanged -= OnChanged;
+        if (!_mapCreated)
+        {
+            return;
+        }
+
+        try
+        {
+            await JS.InvokeVoidAsync("minecraftMap.dispose", _mapElement);
+        }
+        catch (Exception ex) when (ex is JSException or JSDisconnectedException or InvalidOperationException)
+        {
+        }
+    }
+}

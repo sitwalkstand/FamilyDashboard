@@ -43,6 +43,7 @@ public class DashboardWidget
     public FamilyLocationsWidgetSettings FamilyMapSettings { get; set; } = new() { Title = "Family map" };
     public CountdownWidgetSettings CountdownSettings { get; set; } = new();
     public HomeStatusWidgetSettings HomeStatusSettings { get; set; } = new();
+    public MinecraftMapWidgetSettings MinecraftMapSettings { get; set; } = new();
 
     public DashboardScreen? Screen { get; set; }
 }
