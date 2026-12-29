@@ -29,5 +29,6 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
         modelBuilder.Entity<DashboardWidget>().ComplexProperty(widget => widget.FamilyMapSettings, settings => settings.ToJson());
         modelBuilder.Entity<DashboardWidget>().ComplexProperty(widget => widget.CountdownSettings, settings => settings.ToJson());
         modelBuilder.Entity<DashboardWidget>().ComplexProperty(widget => widget.HomeStatusSettings, settings => settings.ToJson());
+        modelBuilder.Entity<DashboardWidget>().ComplexProperty(widget => widget.MinecraftMapSettings, settings => settings.ToJson());
     }
 }

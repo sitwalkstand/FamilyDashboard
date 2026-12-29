@@ -683,6 +683,14 @@
                         <label>Counts down to<input id="countdown-ends-at" type="datetime-local" @bind="countdownSettings.EndsAt" /></label>
                         <div class="modal-note">Eastern time. When it reaches zero the widget shows "It's here!" until you change the date or remove it.</div>
                     }
+                    else if (SelectedWidget.WidgetType == "MinecraftMap")
+                    {
+                        var minecraftSettings = SelectedWidget.MinecraftMapSettings;
+                        <label>Title<input id="minecraft-title" @bind="minecraftSettings.Title" /></label>
+                        <label>Blocks shown across<input id="minecraft-blocks" type="number" min="@MinecraftMapWidgetSettings.MinBlocksWide" max="@MinecraftMapWidgetSettings.MaxBlocksWide" step="50" @bind="minecraftSettings.BlocksWide" /></label>
+                        <label class="checkbox-label"><input type="checkbox" @bind="minecraftSettings.ShowPlayers" /> Show players and keep them in view</label>
+                        <div class="modal-note">Shows the explored part of the Overworld. With nobody online, or with players off, the map is centered on spawn.</div>
+                    }
                     else if (SelectedWidget.WidgetType == "Weather")
                     {
                         var showCurrent = SelectedWidget.WeatherShowCurrent;
@@ -788,7 +796,7 @@
     private List<CalendarFeed> _feeds = [];
     private List<DashboardScreen> _screens = [];
     private CalendarFeed _newFeed = new();
-    private static readonly string[] WidgetTypes = ["Clock", "Weather", "Calendar", "Photos", "SchoolMenu", "FamilyLocations", "FamilyMap", "Countdown", "HomeStatus"];
+    private static readonly string[] WidgetTypes = ["Clock", "Weather", "Calendar", "Photos", "SchoolMenu", "FamilyLocations", "FamilyMap", "Countdown", "HomeStatus", "MinecraftMap"];
     private static readonly string[] WeatherForecastModes = ["None", "Daily", "Hourly"];
     private static readonly ResizeHandle[] ResizeHandles = Enum.GetValues<ResizeHandle>();
     private int _selectedScreenId;
@@ -1287,6 +1295,7 @@
         "FamilyMap" => "◎",
         "Countdown" => "⧗",
         "HomeStatus" => "⌂",
+        "MinecraftMap" => "▣",
         _ => "□"
     };
 
@@ -1296,6 +1305,7 @@
         "FamilyLocations" => "Family locations",
         "FamilyMap" => "Family map",
         "HomeStatus" => "Home status",
+        "MinecraftMap" => "Minecraft map",
         _ => type
     };
 
@@ -1494,6 +1504,9 @@
         home.AttentionEntityId = string.IsNullOrWhiteSpace(home.AttentionEntityId)
             ? HomeStatusWidgetSettings.DefaultAttentionEntityId
             : home.AttentionEntityId.Trim();
+        var minecraft = widget.MinecraftMapSettings;
+        minecraft.Title = minecraft.Title.Trim();
+        minecraft.BlocksWide = Math.Clamp(minecraft.BlocksWide, MinecraftMapWidgetSettings.MinBlocksWide, MinecraftMapWidgetSettings.MaxBlocksWide);
         widget.PositionX = Math.Clamp(widget.PositionX, 1, 12);
         widget.PositionY = Math.Clamp(widget.PositionY, 1, 12);
         widget.Width = Math.Clamp(widget.Width, 1, 13 - widget.PositionX);

@@ -5,6 +5,7 @@ using FamilyDashboard.Web.Services;
 using FamilyDashboard.Web.Services.Calendar;
 using FamilyDashboard.Web.Services.FamilyLocations;
 using FamilyDashboard.Web.Services.HomeStatus;
+using FamilyDashboard.Web.Services.MinecraftMap;
 using FamilyDashboard.Web.Services.Photos;
 using FamilyDashboard.Web.Services.SchoolMenus;
 using FamilyDashboard.Web.Services.Weather;
@@ -92,6 +93,12 @@ builder.Services.AddHttpClient<IHomeStatusService, HomeAssistantStatusService>(c
     client.Timeout = TimeSpan.FromSeconds(15);
 });
 
+builder.Services.AddHttpClient<IMinecraftMapService, BlueMapService>(client =>
+{
+    client.DefaultRequestHeaders.UserAgent.ParseAdd("FamilyDashboard/1.0 (self-hosted family dashboard)");
+    client.Timeout = TimeSpan.FromSeconds(10);
+});
+
 // ---- Background refresh workers ----
 builder.Services.AddHostedService<CalendarRefreshWorker>();
 builder.Services.AddHostedService<WeatherRefreshWorker>();
@@ -99,6 +106,7 @@ builder.Services.AddHostedService<PhotoScanWorker>();
 builder.Services.AddHostedService<SchoolMenuRefreshWorker>();
 builder.Services.AddHostedService<FamilyLocationRefreshWorker>();
 builder.Services.AddHostedService<HomeStatusRefreshWorker>();
+builder.Services.AddHostedService<MinecraftMapRefreshWorker>();
 
 var app = builder.Build();
 
@@ -263,6 +271,7 @@ using (var scope = app.Services.CreateScope())
     const string defaultFamilyMapSettings = """'{{"EntityIds":"","ShowBattery":true,"Title":"Family map"}}'""";
     const string defaultCountdownSettings = """'{{"EndsAt":"2027-01-01T00:00:00","Title":"Countdown"}}'""";
     const string defaultHomeStatusSettings = """'{{"AttentionEntityId":"sensor.needs_attention","EntityIds":"","ShowAttention":true,"Title":"Home"}}'""";
+    const string defaultMinecraftMapSettings = """'{{"BlocksWide":400,"ShowPlayers":true,"Title":"Minecraft"}}'""";
     const string defaultPhotoSettings ="""'{{"AlbumUrl":"","Brightness":100,"ChangeIntervalSeconds":300,"ClickToRotate":false,"HiRes":false,"ShowMeta":false,"Style":"Crop","Transitions":true,"Vignette":false}}'""";
 
     // Weather display options. Defaults keep the widget's original look (current conditions plus a 5-day forecast).
@@ -290,6 +299,7 @@ using (var scope = app.Services.CreateScope())
                  ("FamilyMapSettings", $"TEXT NOT NULL DEFAULT {defaultFamilyMapSettings}"),
                  ("CountdownSettings", $"TEXT NOT NULL DEFAULT {defaultCountdownSettings}"),
                  ("HomeStatusSettings", $"TEXT NOT NULL DEFAULT {defaultHomeStatusSettings}"),
+                 ("MinecraftMapSettings", $"TEXT NOT NULL DEFAULT {defaultMinecraftMapSettings}"),
              })
     {
         if (!widgetColumns.Contains(column, StringComparer.OrdinalIgnoreCase))
@@ -474,6 +484,26 @@ app.UseStaticFiles(new StaticFileOptions
         [".gif"] = "image/gif"
     }),
     OnPrepareResponse = context => context.Context.Response.Headers.CacheControl = "public, max-age=604800, immutable"
+});
+
+// Minecraft map tiles, fetched from BlueMap on the home network. See BlueMapService for why they pass through here.
+app.MapGet("/minecraft-map/tiles/{x:int:range(-9999,9999)}/{z:int:range(-9999,9999)}", async (
+    int x, int z, HttpContext context, IMinecraftMapService map, CancellationToken cancellationToken) =>
+{
+    if (!map.IsConfigured)
+    {
+        return Results.NotFound();
+    }
+    try
+    {
+        var tile = await map.GetTileAsync(x, z, cancellationToken);
+        context.Response.Headers.CacheControl = "private, max-age=60";
+        return tile is null ? Results.NoContent() : Results.Bytes(tile, "image/png");
+    }
+    catch (Exception ex) when (ex is HttpRequestException || (ex is TaskCanceledException && !cancellationToken.IsCancellationRequested))
+    {
+        return Results.StatusCode(StatusCodes.Status502BadGateway);
+    }
 });
 
 app.UseStaticFiles();

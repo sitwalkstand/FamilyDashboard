@@ -1,6 +1,7 @@
 using FamilyDashboard.Web.Services.Calendar;
 using FamilyDashboard.Web.Services.FamilyLocations;
 using FamilyDashboard.Web.Services.HomeStatus;
+using FamilyDashboard.Web.Services.MinecraftMap;
 using FamilyDashboard.Web.Services.Photos;
 using FamilyDashboard.Web.Services.SchoolMenus;
 using FamilyDashboard.Web.Services.Weather;
@@ -32,9 +33,13 @@ public class DashboardStateService
     private IReadOnlyDictionary<string, HomeEntityDto> _homeEntities = new Dictionary<string, HomeEntityDto>();
     private HomeStatusStatus? _homeStatus;
 
+    private IReadOnlyList<MinecraftPlayerDto> _minecraftPlayers = [];
+    private MinecraftMapStatus? _minecraftStatus;
+
     public event Action? CalendarChanged;
     public event Action? FamilyLocationsChanged;
     public event Action? HomeStatusChanged;
+    public event Action? MinecraftMapChanged;
     public event Action? WeatherChanged;
     public event Action? PhotosChanged;
     public event Action? SchoolMenusChanged;
@@ -122,6 +127,27 @@ public class DashboardStateService
             _homeStatus = status;
         }
         HomeStatusChanged?.Invoke();
+    }
+
+    public (IReadOnlyList<MinecraftPlayerDto> Players, MinecraftMapStatus? Status) GetMinecraftMap()
+    {
+        lock (_lock) { return (_minecraftPlayers, _minecraftStatus); }
+    }
+
+    /// <summary>Records a poll outcome, telling widgets only when the players or the outcome changed.</summary>
+    public void UpdateMinecraftMap(IReadOnlyList<MinecraftPlayerDto> players, MinecraftMapStatus status)
+    {
+        bool changed;
+        lock (_lock)
+        {
+            changed = _minecraftStatus?.Succeeded != status.Succeeded || !_minecraftPlayers.SequenceEqual(players);
+            _minecraftPlayers = players;
+            _minecraftStatus = status;
+        }
+        if (changed)
+        {
+            MinecraftMapChanged?.Invoke();
+        }
     }
 
     public void UpdatePhotos(List<string> paths)

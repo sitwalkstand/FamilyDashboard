@@ -1226,6 +1226,96 @@ html, body {
     font-size: .9rem;
 }
 
+/* Minecraft map: Leaflet draws BlueMap tiles, one pixel per block, so scale them without smoothing. */
+.minecraft-map-widget {
+    position: relative;
+    height: 100%;
+    background: #050505;
+    text-shadow: none;
+}
+
+.minecraft-map-canvas {
+    position: absolute;
+    inset: 0;
+    background: #050505;
+}
+
+.minecraft-map-canvas .minecraft-map-tile {
+    image-rendering: pixelated;
+}
+
+.minecraft-map-message {
+    position: absolute;
+    inset: 0;
+    z-index: 500;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(5, 5, 5, .75);
+    pointer-events: none;
+}
+
+.minecraft-map-caption {
+    position: absolute;
+    left: .5rem;
+    top: .5rem;
+    z-index: 600;
+    display: flex;
+    gap: .6rem;
+    align-items: baseline;
+    max-width: calc(100% - 1rem);
+    padding: .2rem .6rem;
+    border-radius: .3rem;
+    background: rgba(5, 5, 5, .75);
+}
+
+.minecraft-map-caption:empty {
+    display: none;
+}
+
+.minecraft-map-title {
+    font-size: 1.1rem;
+    font-weight: 600;
+}
+
+.minecraft-map-players {
+    color: #c8c8c8;
+    font-size: .95rem;
+}
+
+.minecraft-player-wrap {
+    background: none;
+    border: 0;
+}
+
+.minecraft-player {
+    position: absolute;
+    left: 0;
+    top: 0;
+    display: flex;
+    align-items: center;
+    gap: .35rem;
+    transform: translate(-.6rem, -50%);
+    white-space: nowrap;
+}
+
+.minecraft-player-dot {
+    flex: none;
+    width: 1.2rem;
+    height: 1.2rem;
+    border: 3px solid #050505;
+    background: #e7bb64;
+    outline: 2px solid #f4f4f4;
+}
+
+.minecraft-player-name {
+    padding: .1rem .4rem;
+    border-radius: .3rem;
+    background: rgba(5, 5, 5, .8);
+    color: #f4f4f4;
+    font-size: .95rem;
+}
+
 .photo-widget {
     position: relative;
     height: 100%;
