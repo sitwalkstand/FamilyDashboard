@@ -10,7 +10,7 @@ namespace FamilyDashboard.Web.Services.MinecraftMap;
 /// </summary>
 public class BlueMapService(HttpClient httpClient, IConfiguration configuration) : IMinecraftMapService
 {
-    // BlueMap names the map after the world folder. Its lowest-detail layer 1 is one pixel per block.
+    // BlueMap names the map after the world folder. Levels 1 to 3 are flat images; 0 is its 3D model.
     private const string MapPath = "maps/world";
     private const int MaxTileBytes = 4 * 1024 * 1024;
 
@@ -47,9 +47,9 @@ public class BlueMapService(HttpClient httpClient, IConfiguration configuration)
         return players;
     }
 
-    public async Task<byte[]?> GetTileAsync(int x, int z, CancellationToken cancellationToken = default)
+    public async Task<byte[]?> GetTileAsync(int level, int x, int z, CancellationToken cancellationToken = default)
     {
-        using var response = await httpClient.GetAsync(Address($"tiles/1/x{TilePath(x)}/z{TilePath(z)}.png"), cancellationToken);
+        using var response = await httpClient.GetAsync(Address($"tiles/{level}/x{TilePath(x)}/z{TilePath(z)}.png"), cancellationToken);
         if (response.StatusCode is HttpStatusCode.NotFound or HttpStatusCode.NoContent)
         {
             return null;

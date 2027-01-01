@@ -1226,7 +1226,7 @@ html, body {
     font-size: .9rem;
 }
 
-/* Minecraft map: Leaflet draws BlueMap tiles, one pixel per block, so scale them without smoothing. */
+/* Minecraft map: Leaflet draws BlueMap tiles, a pixel per 1, 5 or 25 blocks, so scale them without smoothing. */
 .minecraft-map-widget {
     position: relative;
     height: 100%;
@@ -1271,6 +1271,48 @@ html, body {
 
 .minecraft-map-caption:empty {
     display: none;
+}
+
+.minecraft-map-controls {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: .5rem;
+}
+
+/* A wall display with no touch screen or mouse can't use these, so leave the map clear. */
+@media (any-pointer: none) {
+    .minecraft-map-controls {
+        display: none;
+    }
+}
+
+.minecraft-map-button {
+    min-width: 3.5rem;
+    height: 3.5rem;
+    padding: 0 .8rem;
+    border: 1px solid rgba(244, 244, 244, .35);
+    border-radius: .4rem;
+    background: rgba(5, 5, 5, .8);
+    color: #f4f4f4;
+    font: inherit;
+    font-size: 1.9rem;
+    line-height: 1;
+    cursor: pointer;
+    touch-action: manipulation;
+}
+
+.minecraft-map-button[hidden] {
+    display: none;
+}
+
+.minecraft-map-button:disabled {
+    opacity: .4;
+    cursor: default;
+}
+
+.minecraft-map-reset {
+    font-size: 1.1rem;
 }
 
 .minecraft-map-title {

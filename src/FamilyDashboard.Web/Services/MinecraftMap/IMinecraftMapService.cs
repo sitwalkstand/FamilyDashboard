@@ -7,6 +7,9 @@ public interface IMinecraftMapService
 
     Task<IReadOnlyList<MinecraftPlayerDto>> GetPlayersAsync(CancellationToken cancellationToken = default);
 
-    /// <summary>A flat map tile covering 500 x 500 blocks, or null where nothing has been explored.</summary>
-    Task<byte[]?> GetTileAsync(int x, int z, CancellationToken cancellationToken = default);
+    /// <summary>
+    /// A flat 500 x 500 pixel map tile, or null where nothing has been explored. A pixel covers 1, 5 or 25
+    /// blocks at detail level 1, 2 or 3.
+    /// </summary>
+    Task<byte[]?> GetTileAsync(int level, int x, int z, CancellationToken cancellationToken = default);
 }

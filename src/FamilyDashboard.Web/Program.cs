@@ -487,8 +487,8 @@ app.UseStaticFiles(new StaticFileOptions
 });
 
 // Minecraft map tiles, fetched from BlueMap on the home network. See BlueMapService for why they pass through here.
-app.MapGet("/minecraft-map/tiles/{x:int:range(-9999,9999)}/{z:int:range(-9999,9999)}", async (
-    int x, int z, HttpContext context, IMinecraftMapService map, CancellationToken cancellationToken) =>
+app.MapGet("/minecraft-map/tiles/{level:int:range(1,3)}/{x:int:range(-9999,9999)}/{z:int:range(-9999,9999)}", async (
+    int level, int x, int z, HttpContext context, IMinecraftMapService map, CancellationToken cancellationToken) =>
 {
     if (!map.IsConfigured)
     {
@@ -496,7 +496,7 @@ app.MapGet("/minecraft-map/tiles/{x:int:range(-9999,9999)}/{z:int:range(-9999,99
     }
     try
     {
-        var tile = await map.GetTileAsync(x, z, cancellationToken);
+        var tile = await map.GetTileAsync(level, x, z, cancellationToken);
         context.Response.Headers.CacheControl = "private, max-age=60";
         return tile is null ? Results.NoContent() : Results.Bytes(tile, "image/png");
     }
