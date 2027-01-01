@@ -28,6 +28,12 @@
     [Parameter, EditorRequired]
     public DashboardWidget Widget { get; set; } = default!;
 
+    /// <summary>Raised while someone zooms or drags the map, so the dashboard can stay on this screen.</summary>
+    [Parameter]
+    public EventCallback OnUsed { get; set; }
+
+    private DotNetObjectReference<MinecraftMapWidget>? _self;
+
     private ElementReference _mapElement;
     private IReadOnlyList<MinecraftPlayerDto> _players = [];
     private MinecraftMapStatus? _status;
@@ -71,7 +77,8 @@
 
         try
         {
-            await JS.InvokeVoidAsync("minecraftMap.create", _mapElement);
+            _self ??= DotNetObjectReference.Create(this);
+            await JS.InvokeVoidAsync("minecraftMap.create", _mapElement, _self);
             _mapCreated = true;
             await PushAsync();
         }
@@ -80,6 +87,9 @@
             // The circuit went away or the script isn't loaded; the next render tries again.
         }
     }
+
+    [JSInvokable]
+    public Task OnMapUsed() => OnUsed.InvokeAsync();
 
     private async Task PushAsync()
     {
@@ -106,6 +116,7 @@
         State.MinecraftMapChanged -= OnChanged;
         if (!_mapCreated)
         {
+            _self?.Dispose();
             return;
         }
 
@@ -115,6 +126,10 @@
         }
         catch (Exception ex) when (ex is JSException or JSDisconnectedException or InvalidOperationException)
         {
+        }
+        finally
+        {
+            _self?.Dispose();
         }
     }
 }

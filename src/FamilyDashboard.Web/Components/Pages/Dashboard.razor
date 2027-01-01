@@ -49,7 +49,7 @@ else
                             <HomeStatusWidget Widget="@widget" />
                             break;
                         case "MinecraftMap":
-                            <MinecraftMapWidget Widget="@widget" />
+                            <MinecraftMapWidget Widget="@widget" OnUsed="HoldScreen" />
                             break;
                     }
                 </div>
@@ -63,6 +63,9 @@ else
     private int _screenIndex;
     private int _rotation;
     private int _elapsedSeconds;
+    // Seconds left to stay on this screen because someone is using it.
+    private const int HoldSeconds = 30;
+    private int _holdSeconds;
     private Timer? _screenTimer;
 
     protected override async Task OnInitializedAsync()
@@ -107,6 +110,11 @@ else
         }
 
         _elapsedSeconds++;
+        if (_holdSeconds > 0)
+        {
+            _holdSeconds--;
+            return;
+        }
         if (_elapsedSeconds < Math.Max(5, _screens[_screenIndex].DurationSeconds))
         {
             return;
@@ -116,6 +124,8 @@ else
         _screenIndex = (_screenIndex + 1) % _screens.Count;
         StateHasChanged();
     }
+
+    private void HoldScreen() => _holdSeconds = HoldSeconds;
 
     private static string WidgetStyle(DashboardWidget widget)
     {

@@ -689,7 +689,7 @@
                         <label>Title<input id="minecraft-title" @bind="minecraftSettings.Title" /></label>
                         <label>Blocks shown across<input id="minecraft-blocks" type="number" min="@MinecraftMapWidgetSettings.MinBlocksWide" max="@MinecraftMapWidgetSettings.MaxBlocksWide" step="50" @bind="minecraftSettings.BlocksWide" /></label>
                         <label class="checkbox-label"><input type="checkbox" @bind="minecraftSettings.ShowPlayers" /> Show players and keep them in view</label>
-                        <div class="modal-note">Shows the explored part of the Overworld. With nobody online, or with players off, the map is centered on spawn.</div>
+                        <div class="modal-note">Shows the explored part of the Overworld. With nobody online, or with players off, the map is centered on spawn. A larger number shows more of the world. On a touch screen or computer you can also zoom and drag the map itself; it goes back to this view after 30 seconds.</div>
                     }
                     else if (SelectedWidget.WidgetType == "Weather")
                     {

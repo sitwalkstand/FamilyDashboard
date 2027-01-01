@@ -8,7 +8,7 @@ namespace FamilyDashboard.Web.Data.Entities;
 public class MinecraftMapWidgetSettings
 {
     public const int MinBlocksWide = 100;
-    public const int MaxBlocksWide = 2000;
+    public const int MaxBlocksWide = 30000;
     public const int DefaultBlocksWide = 400;
 
     public string Title { get; set; } = "Minecraft";
