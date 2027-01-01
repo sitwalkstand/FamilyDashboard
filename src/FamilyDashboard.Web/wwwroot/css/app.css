@@ -1280,9 +1280,10 @@ html, body {
     gap: .5rem;
 }
 
-/* A wall display with no touch screen or mouse can't use these, so leave the map clear. */
-@media (any-pointer: none) {
-    .minecraft-map-controls {
+/* A wall display with no touch screen can't use these, so leave the map clear. Its browser may still
+   report a mouse, so without touch they wait until one actually moves (see minecraft-map.js). */
+@media not (any-pointer: coarse) {
+    .minecraft-map-canvas:not(.has-mouse) .minecraft-map-controls {
         display: none;
     }
 }
