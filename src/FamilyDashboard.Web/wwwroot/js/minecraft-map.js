@@ -98,7 +98,7 @@ window.minecraftMap = (() => {
         return layer;
     }
 
-    /** The zoom buttons. CSS hides them on a display that has nothing to press them with. */
+    /** The zoom buttons. CSS hides them where there is no touch screen and no mouse has moved lately. */
     function addControls(state) {
         const control = L.control({ position: 'bottomright' });
         control.onAdd = () => {
@@ -126,6 +126,18 @@ window.minecraftMap = (() => {
             return box;
         };
         control.addTo(state.map);
+
+        // The browser also sends a mousemove when the page changes under a pointer that is standing still.
+        let last = null;
+        state.map.getContainer().addEventListener('mousemove', event => {
+            const moved = last !== null && (event.screenX !== last.x || event.screenY !== last.y);
+            last = { x: event.screenX, y: event.screenY };
+            if (moved) {
+                state.map.getContainer().classList.add('has-mouse');
+                clearTimeout(state.mouseTimer);
+                state.mouseTimer = setTimeout(() => state.map.getContainer().classList.remove('has-mouse'), IdleMs);
+            }
+        });
     }
 
     /** Someone is using the map: stop following players, and ask the dashboard to stay on this screen. */
@@ -309,6 +321,7 @@ window.minecraftMap = (() => {
         }
         clearInterval(state.timer);
         clearTimeout(state.idleTimer);
+        clearTimeout(state.mouseTimer);
         state.observer.disconnect();
         state.map.remove();
         maps.delete(element);
